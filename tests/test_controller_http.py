@@ -115,6 +115,33 @@ class ControllerHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(payload, {"status": "ok"})
 
+    def test_s3_webhook_alias_keeps_auth_durability_and_body_limit(self):
+        event = json.dumps({"Records": [{
+            "eventName": "s3:ObjectCreated:Put",
+            "s3": {"object": {"key": "datasets/study/source/images/a.nii"}},
+        }]}).encode()
+        status, _ = self.request("POST", "/webhook/s3", body=event)
+        self.assertEqual(status, 403)
+        self.assertFalse(self.s3.objects)
+        status, payload = self.request(
+            "POST", "/webhook/s3", token="webhook-token", body=event)
+        self.assertEqual(status, 200)
+        self.assertNotIn("study", json.dumps(payload))
+        self.assertTrue(any(key.startswith("_controller/dirty/study/")
+                            for key in self.s3.objects))
+        controller.MAX_WEBHOOK_BODY_BYTES = 2
+        status, _ = self.request(
+            "POST", "/webhook/s3", token="webhook-token", body=event)
+        self.assertEqual(status, 413)
+
+    def test_main_honors_explicit_loopback_bind(self):
+        with patch.dict(controller.os.environ, {
+                "DSIMAGING_CONTROLLER_HOST": "127.0.0.1", "PORT": "18081"}), \
+                patch.object(controller, "HTTPServer") as server, \
+                patch.object(controller.threading, "Thread"):
+            controller.main()
+        server.assert_called_once_with(("127.0.0.1", 18081), controller.Handler)
+
     def test_operator_endpoints_are_disabled_without_a_token(self):
         get_status, get_payload = self.request("GET", "/datasets")
         post_status, post_payload = self.request(

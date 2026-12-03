@@ -411,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.write_error(500, "reconciliation failed")
             return
 
-        if self.path != "/webhook/minio":
+        if self.path not in {"/webhook/minio", "/webhook/s3"}:
             self.write_error(404, "not found")
             return
         if not self.require_webhook():
@@ -1216,16 +1216,17 @@ def utc_now():
 
 def main():
     port = int(os.environ.get("PORT", "8080"))
+    host = os.environ.get("DSIMAGING_CONTROLLER_HOST", "0.0.0.0")
     # HTTPServer binds and starts listening here, before durable recovery is
     # attempted. Incoming webhooks therefore wait or receive a non-2xx rather
     # than being lost while S3 is unavailable.
-    server = HTTPServer(("0.0.0.0", port), Handler)
+    server = HTTPServer((host, port), Handler)
     if SQS_QUEUE_URL:
         sqs_thread = threading.Thread(target=sqs_loop, daemon=True)
         sqs_thread.start()
     thread = threading.Thread(target=recover_then_reconcile, daemon=True)
     thread.start()
-    log.info("Controller listening on port %s", port)
+    log.info("Controller listening on %s:%s", host, port)
     log.info("S3 endpoint: %s, Bucket: %s", S3_ENDPOINT or "<aws-default>", BUCKET)
     log.info("AWS region: %s", AWS_REGION)
     log.info("Reconcile interval: %ss", RECONCILE_INTERVAL_SECONDS)
