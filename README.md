@@ -8,6 +8,15 @@ are written by dsHPC into its artifact/publish directories, not into this store.
 
 ## Local MinIO
 
+Deployment note (3 December 2026): these preserved Compose pins use legacy
+MinIO Community Edition. Its repository is archived and the maintainers report
+an object-write authentication bypass affecting all CE releases, fixed in
+AIStor. Keep compatibility for migration, but choose a maintained, assessed
+backend for new public or hospital deployments. See
+[upstream status](https://github.com/minio/minio) and the
+[security advisory](https://github.com/minio/minio/security/advisories/GHSA-hv4r-mvr4-25vw).
+The external S3 workflow below keeps storage separate from the controller.
+
 Use `dsimaging-admin` for the normal one-command setup:
 
 ```bash
