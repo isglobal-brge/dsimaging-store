@@ -1,0 +1,14 @@
+[Unit]
+Description=Local imaging collection manager
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/dsimaging start --home %h/.local/share/dsimaging --no-browser
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

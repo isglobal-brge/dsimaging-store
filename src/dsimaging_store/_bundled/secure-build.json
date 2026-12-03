@@ -1,0 +1,24 @@
+{
+  "binary_sha256": "2a13aa1df8e32db0d01d474b4bed11e5e54bee81e95cee979442757d1a26d332",
+  "build_time": "2026-12-03T00:00:00Z",
+  "version": "1.11.0-dsimaging.1",
+  "source": {
+    "url": "https://codeload.github.com/versity/versitygw/tar.gz/refs/tags/v1.11.0",
+    "sha256": "97d35b99ce46c23c56723dbc46526de17b3b23e33b00e8044e9e3f420a3927c4",
+    "commit": "e42ae7ab8107201e64e52ee024824e8cab3683b3",
+    "directory": "versitygw-1.11.0"
+  },
+  "toolchain": {
+    "version": "go1.27.4",
+    "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
+    "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
+  },
+  "lockfiles": {
+    "go.mod": "c1f3a134464ec5fd3dafd41441a0bc956a7330bea49a2d09ec88a546b088ab16",
+    "go.sum": "a4a599b5d1eac794ca4414758101ed108d39f66845cb54a2b2d7a5d7cf4f616f"
+  },
+  "licenses": {
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "NOTICE": "df0d1fe31fcdd9f92ac2e7005ba685fdce9ba6bb9fb683c48ead5d76789bedc4"
+  }
+}

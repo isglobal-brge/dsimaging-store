@@ -1,5 +1,5 @@
 image:
-  repository: dsimaging-admin
+  repository: dsimaging-store
   tag: local
   pullPolicy: Never
 storage:

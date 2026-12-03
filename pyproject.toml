@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dsimaging-store"
+version = "0.4.0"
+description = "One local tool for imaging collections, storage and DataSHIELD resources"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "David Sarrat Gonzalez", email = "david.sarrat@isglobal.org" },
+    { name = "Juan R Gonzalez", email = "juanr.gonzalez@isglobal.org" },
+]
+keywords = ["datashield", "medical-imaging", "s3", "dicom", "radiomics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "boto3>=1.36.0",
+    "pyarrow>=14.0.0",
+    "pyyaml>=6.0",
+    "click>=8.0.0",
+    "filelock>=3.13.0",
+    "requests>=2.31.0",
+    "pydicom>=3.0.0",
+    "nibabel>=5.0",
+    "streamlit>=1.51",
+]
+
+[project.optional-dependencies]
+ui = [
+    "streamlit>=1.28",
+]
+
+[project.scripts]
+dsimaging = "dsimaging_store.app:main"
+dsimaging-store = "dsimaging_store.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/isglobal-brge/dsimaging-store"
+Repository = "https://github.com/isglobal-brge/dsimaging-store"

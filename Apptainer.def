@@ -1,0 +1,24 @@
+Bootstrap: docker
+From: python:3.11-slim
+
+%files
+    . /opt/dsimaging/source
+
+%post
+    python -m pip install --no-cache-dir /opt/dsimaging/source
+    dsimaging bundled install --root /opt/dsimaging/backend
+    chmod -R a+rX /opt/dsimaging/backend
+
+%environment
+    export DSIMAGING_BUNDLED_BIN_HOME=/opt/dsimaging/backend
+    export DSIMAGING_HOME=/state
+
+%runscript
+    exec dsimaging "$@"
+
+%startscript
+    exec dsimaging start --home /state --host 127.0.0.1 --no-browser
+
+%labels
+    org.opencontainers.image.title dsimaging-store
+    org.opencontainers.image.version 0.4.0

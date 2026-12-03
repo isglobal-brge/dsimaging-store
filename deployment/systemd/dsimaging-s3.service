@@ -1,0 +1,14 @@
+[Unit]
+Description=Optional managed local imaging S3
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/dsimaging bundled run --root %h/.local/share/dsimaging/s3
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

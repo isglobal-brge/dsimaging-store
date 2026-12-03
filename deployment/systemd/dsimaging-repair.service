@@ -1,0 +1,8 @@
+[Unit]
+Description=Verify immutable imaging collections and recover pending jobs
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dsimaging repair
+UMask=0077
+NoNewPrivileges=true

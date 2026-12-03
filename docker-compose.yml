@@ -1,15 +1,15 @@
-# Local build only. Build from the sibling admin worktree; nothing is published.
+# Local build from this checkout; use an approved image digest for deployment.
 services:
   manager:
-    build: ../dsimaging-admin
-    image: dsimaging-admin:local
+    build: .
+    image: dsimaging-store:local
     ports: ["127.0.0.1:8501:8501"]
     volumes: ["manager-state:/state"]
     init: true
     restart: unless-stopped
   s3:
     profiles: [s3]
-    image: dsimaging-admin:local
+    image: dsimaging-store:local
     command: [bundled, run, --root, /state, --host, 0.0.0.0, --port, "9000"]
     environment:
       DSIMAGING_ACCESS_KEY: ${DSIMAGING_ACCESS_KEY:-}
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
   watcher:
     profiles: [watch]
-    image: dsimaging-admin:local
+    image: dsimaging-store:local
     command: [serve, --host, 0.0.0.0]
     env_file:
       - path: .env

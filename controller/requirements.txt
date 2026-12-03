@@ -1,2 +1,0 @@
-# Controller code is included in the single dsimaging-admin package.
-# Build/install the local sibling package; no unpushed commit is a remote URL.
