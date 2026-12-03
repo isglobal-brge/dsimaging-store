@@ -1,43 +1,32 @@
+# Local build only. Build from the sibling admin worktree; nothing is published.
 services:
-  minio:
-    image: ${DSIMAGING_STORE_MINIO_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e}
-    command: server /data --console-address ":9001"
-    ports:
-      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
-      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
-      # Webhook notification for controller
-      MINIO_NOTIFY_WEBHOOK_ENABLE_DSIMAGING: "on"
-      MINIO_NOTIFY_WEBHOOK_ENDPOINT_DSIMAGING: "http://controller:8080/webhook/minio"
-      MINIO_NOTIFY_WEBHOOK_AUTH_TOKEN_DSIMAGING: "Bearer ${DSIMAGING_WEBHOOK_TOKEN:?DSIMAGING_WEBHOOK_TOKEN is required}"
-    volumes:
-      - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
+  manager:
+    build: ../dsimaging-admin
+    image: dsimaging-admin:local
+    ports: ["127.0.0.1:8501:8501"]
+    volumes: ["manager-state:/state"]
+    init: true
     restart: unless-stopped
-
-  controller:
-    image: ${DSIMAGING_STORE_CONTROLLER_IMAGE:-davidsarrat/dsimaging-store:0.3.14@sha256:a7028f0875a37bd7dfd0ede906cb8120bcf31f7ab729b166cf0e375f73b38d91}
-    ports:
-      - "127.0.0.1:${CONTROLLER_PORT:-8080}:8080"
+  s3:
+    profiles: [s3]
+    image: dsimaging-admin:local
+    command: [bundled, run, --root, /state, --host, 0.0.0.0, --port, "9000"]
     environment:
-      MINIO_ENDPOINT: http://minio:9000
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
-      BUCKET_NAME: ${BUCKET_NAME:-imaging-data}
-      RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-10}
-      DSIMAGING_CONTROLLER_TOKEN: ${DSIMAGING_CONTROLLER_TOKEN:-}
-      DSIMAGING_WEBHOOK_TOKEN: ${DSIMAGING_WEBHOOK_TOKEN:?DSIMAGING_WEBHOOK_TOKEN is required}
-      DSIMAGING_MAX_WEBHOOK_BODY_BYTES: ${DSIMAGING_MAX_WEBHOOK_BODY_BYTES:-1048576}
-    depends_on:
-      minio:
-        condition: service_healthy
+      DSIMAGING_ACCESS_KEY: ${DSIMAGING_ACCESS_KEY:-}
+      DSIMAGING_SECRET_KEY: ${DSIMAGING_SECRET_KEY:-}
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: ["s3-state:/state"]
+    init: true
     restart: unless-stopped
-
+  watcher:
+    profiles: [watch]
+    image: dsimaging-admin:local
+    command: [serve, --host, 0.0.0.0]
+    env_file:
+      - path: .env
+        required: false
+    init: true
+    restart: unless-stopped
 volumes:
-  minio-data:
+  manager-state:
+  s3-state:

@@ -1,0 +1,44 @@
+{{- if .Values.repair.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-repair
+spec:
+  schedule: {{ .Values.repair.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels: {app: {{ .Release.Name }}}
+                  topologyKey: kubernetes.io/hostname
+          containers:
+            - name: repair
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              args: [--home, /state, repair]
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 1Gi}
+              volumeMounts:
+                - {name: state, mountPath: /state}
+                {{- if .Values.profileSecret }}
+                - {name: profile, mountPath: /state/profile.json, subPath: profile.json, readOnly: true}
+                {{- end }}
+          volumes:
+            - name: state
+              persistentVolumeClaim: {claimName: {{ .Release.Name }}-state}
+            {{- if .Values.profileSecret }}
+            - name: profile
+              secret: {secretName: {{ .Values.profileSecret }}, defaultMode: 0440}
+            {{- end }}
+{{- end }}

@@ -1,16 +1,2 @@
-boto3==1.43.87
-botocore==1.43.87
-certifi==2026.7.22
-charset-normalizer==3.5.1
-click==8.5.0
-idna==3.19
-jmespath==1.1.0
-pyarrow==25.0.1
-pydicom==3.0.2
-python-dateutil==2.9.0.post0
-pyyaml==6.0.3
-requests==2.34.2
-s3transfer==0.19.2
-six==1.17.0
-urllib3==2.7.0
-dsimaging-admin @ https://github.com/isglobal-brge/dsimaging-admin/archive/8307c21e91f364eb83c36d6046ebef6b4d8f66f9.tar.gz
+# Controller code is included in the single dsimaging-admin package.
+# Build/install the local sibling package; no unpushed commit is a remote URL.

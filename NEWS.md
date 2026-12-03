@@ -1,11 +1,10 @@
-# NEWS
+# 0.4.0 — proposed local consolidation
 
-## Unreleased — store evaluation
-
-- Add `/webhook/s3` as an alias for the existing authenticated S3 event handler,
-  preserving durable dirty markers, response redaction and request-size limits.
-- Allow `DSIMAGING_CONTROLLER_HOST=127.0.0.1` for a user-space local controller;
-  retain `0.0.0.0` as the container default.
-- Document external-backend checks and the coordinated admin/controller release
-  required for dsImaging 0.7 DICOM slice identities. Existing published image and
-  dependency pins remain unchanged; no new image is claimed by this branch.
+- Controller implementation and its HTTP/SQS/reconcile tests move into the
+  dsimaging-admin package. This repository keeps optional deployment examples.
+- Filesystem collections and explicit index/finalize jobs are the default.
+- Bundled S3 uses the same package and pinned, verified Versity binary.
+- Native/systemd, Docker, Apptainer and Helm use one codebase. Watch mode is optional.
+- Generic S3 import and immutable collection contract are implemented in the manager.
+- Old provider-specific services, tooling, notifications and defaults are removed.
+- Builds are local source builds. No image, release or GitHub change is published.

@@ -1,0 +1,15 @@
+image:
+  repository: dsimaging-admin
+  tag: local
+  pullPolicy: Never
+storage:
+  size: 10Gi
+  className: ""
+profileSecret: ""
+repair:
+  enabled: true
+  schedule: "0 * * * *"
+networkPolicy:
+  enabled: true
+  managerNamespace: imaging-managers
+  computeNamespace: datashield
